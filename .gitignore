@@ -1,0 +1,13 @@
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Firebase
+serviceAccountKey.json
+.env
+
+# IDE
+.vscode/
+.idea/

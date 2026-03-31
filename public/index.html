@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Resume</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        :root {
+            --bg: #0b0f14;
+            --card: #141a22;
+            --text: #e6edf3;
+            --muted: #9fb0c0;
+            --primary: #6ee7ff;
+            --accent: #a78bfa;
+            --chip: #1f2937;
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--text); background: radial-gradient(1200px 600px at 10% 10%, rgba(110, 231, 255, 0.08), transparent), radial-gradient(900px 500px at 90% 30%, rgba(167, 139, 250, 0.10), transparent), var(--bg); }
+        a { color: inherit; text-decoration: none; }
+        #app { min-height: 100vh; }
+        .container { width: min(1100px, 92%); margin: 0 auto; }
+        .nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(16px); background: rgba(11, 15, 20, 0.7); border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
+        .brand { font-weight: 700; letter-spacing: 0.5px; }
+        .nav-links { display: flex; gap: 18px; align-items: center; }
+        .nav-links a { color: var(--muted); font-weight: 500; transition: color .2s ease; }
+        .nav-links a:hover { color: var(--text); }
+        .btn { padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); transition: transform .2s ease, box-shadow .2s ease, border .2s ease; cursor: pointer; }
+        .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: rgba(255,255,255,0.25); }
+        .btn-primary { background: linear-gradient(120deg, var(--primary), var(--accent)); color: #0b0f14; font-weight: 700; }
+        .hero { padding: 90px 0 50px; display: grid; gap: 24px; align-items: center; }
+        .hero-card { background: linear-gradient(160deg, rgba(20,26,34,0.9), rgba(20,26,34,0.6)); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 36px; box-shadow: var(--shadow); }
+        .headline { font-size: clamp(32px, 4vw, 56px); margin: 0 0 8px; }
+        .subtitle { color: var(--muted); font-size: 18px; margin: 0 0 14px; }
+        .slogan { font-size: 18px; color: #cbd5e1; margin: 0 0 22px; }
+        .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+        .section { padding: 70px 0; }
+        .section-title { font-size: 28px; margin: 0 0 18px; }
+        .grid { display: grid; gap: 18px; }
+        .card { background: var(--card); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
+        .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+        .chip { background: var(--chip); border: 1px solid rgba(255,255,255,0.08); padding: 8px 12px; border-radius: 999px; color: #cbd5e1; font-size: 14px; }
+        .timeline { display: grid; gap: 16px; }
+        .timeline-item { border-left: 2px solid rgba(110, 231, 255, 0.35); padding-left: 16px; }
+        .project { display: grid; gap: 12px; }
+        .project img { width: 100%; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
+        .contact-grid { display: grid; gap: 12px; }
+        .footer { padding: 28px 0 60px; text-align: center; color: var(--muted); }
+        .footer a { margin: 0 10px; color: var(--text); }
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+        .float { animation: float 6s ease-in-out infinite; }
+        @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+        
+        /* Modal Styles */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(5px); }
+        .modal { background: var(--card); border: 1px solid rgba(255,255,255,0.1); padding: 30px; border-radius: 16px; width: 90%; max-width: 400px; box-shadow: var(--shadow); position: relative; }
+        .modal-close { position: absolute; top: 15px; right: 15px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 20px; }
+        .modal-title { margin-top: 0; margin-bottom: 20px; text-align: center; }
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 14px; }
+        .form-input { width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: var(--text); outline: none; transition: border-color .2s; }
+        .form-input:focus { border-color: var(--primary); }
+        .form-actions { display: flex; justify-content: center; margin-top: 20px; }
+        .error-msg { color: #ff6b6b; font-size: 14px; text-align: center; margin-top: 10px; }
+
+        /* Background Animations */
+        #background-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-shape { position: absolute; }
+        .bg-blob {
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            animation: drift 25s infinite alternate ease-in-out;
+            will-change: transform;
+        }
+
+        #cursor-spotlight {
+            position: fixed;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.6) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999; /* Top layer */
+            transition: opacity 0.3s ease;
+            mix-blend-mode: overlay;
+        }
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -40px) scale(1.1); }
+            66% { transform: translate(-30px, 30px) scale(0.9); }
+            100% { transform: translate(20px, -20px) scale(1.05); }
+        }
+
+        @media (max-width: 760px) {
+            .nav-links { gap: 12px; font-size: 14px; flex-wrap: wrap; justify-content: flex-end; }
+            .hero-card { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="background-animation"></div>
+    <div id="cursor-spotlight"></div>
+    <div id="app">
+        <nav class="nav" @click="handleNavClick">
+            <div class="container nav-inner">
+                <div class="brand">Resume</div>
+                <div class="nav-links">
+                    <a href="#home">Home</a>
+                    <a href="#about">About</a>
+                    <a href="#journey">Journey</a>
+                    <a href="#portfolio">Portfolio</a>
+                    <a href="#contact">Contact</a>
+                    <!-- Admin button hidden, access via secret tap -->
+                </div>
+            </div>
+        </nav>
+
+        <section id="home" class="section hero" v-if="resume">
+            <div class="container">
+                <div class="hero-card reveal float">
+                    <h1 class="headline">{{ resume.home.name }}</h1>
+                    <p class="subtitle">{{ resume.home.subtitle }}</p>
+                    <p class="slogan">{{ resume.home.slogan }}</p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" :href="resume.home.resume_download" target="_blank">Download Resume</a>
+                        <a class="btn" :href="'mailto:' + resume.home.email">Email Me</a>
+                        <a class="btn" :href="resume.home.github" target="_blank">GitHub</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="section" v-if="resume">
+            <div class="container grid">
+                <div class="card reveal">
+                    <h2 class="section-title">About Me</h2>
+                    <p>{{ resume.about.text }}</p>
+                </div>
+                <div class="card reveal">
+                    <h3>Technical Highlights</h3>
+                    <div class="chips">
+                        <span class="chip" v-for="tech in resume.about.technical_highlights" :key="tech">{{ tech }}</span>
+                    </div>
+                    <p style="margin-top: 16px; color: var(--muted);">{{ resume.about.work_ethic }}</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="journey" class="section" v-if="resume">
+            <div class="container">
+                <h2 class="section-title reveal">My Journey</h2>
+                <div class="timeline">
+                    <div v-for="job in resume.journey" :key="job.company + job.title" class="card reveal timeline-item">
+                        <h3>{{ job.title }} · {{ job.company }}</h3>
+                        <p style="color: var(--muted); margin: 6px 0;">{{ job.date_range }}</p>
+                        <p>{{ job.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="portfolio" class="section" v-if="resume">
+            <div class="container">
+                <h2 class="section-title reveal">Portfolio</h2>
+                <div class="grid">
+                    <div v-for="project in resume.projects" :key="project.title" class="card reveal project">
+                        <h3>{{ project.title }}</h3>
+                        <p>{{ project.description }}</p>
+                        <img v-if="project.image_url" :src="project.image_url" alt="Project Image">
+                        <a class="btn" :href="project.link" target="_blank">View Project</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="section" v-if="resume">
+            <div class="container">
+                <h2 class="section-title reveal">Get In Touch</h2>
+                <div class="card reveal contact-grid">
+                    <p>Email: <a :href="'mailto:' + resume.contact.email">{{ resume.contact.email }}</a></p>
+                    <p>WhatsApp: {{ resume.contact.whatsapp }}</p>
+                    <p>Location: {{ resume.contact.location }}</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer" v-if="resume">
+            <div class="container reveal">
+                <p>{{ resume.footer.copywrite }}</p>
+                <a :href="resume.footer.github" target="_blank">GitHub</a>
+                <a :href="resume.footer.linkedin" target="_blank">LinkedIn</a>
+            </div>
+        </footer>
+
+        <!-- Login Modal -->
+        <div class="modal-overlay" v-if="showLoginModal" @click.self="showLoginModal = false">
+            <div class="modal">
+                <button class="modal-close" @click="showLoginModal = false">&times;</button>
+                <h3 class="modal-title">Admin Login</h3>
+                <form @submit.prevent="login">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" v-model="loginForm.email" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" v-model="loginForm.password" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" :disabled="isLoggingIn">
+                            {{ isLoggingIn ? 'Logging in...' : 'Log In' }}
+                        </button>
+                    </div>
+                    <p class="error-msg" v-if="loginError">{{ loginError }}</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue
+
+        createApp({
+            data() {
+                return {
+                    resume: null,
+                    showLoginModal: false,
+                    isLoggingIn: false,
+                    loginForm: {
+                        email: '',
+                        password: ''
+                    },
+                    loginError: '',
+                    navClickCount: 0,
+                    navClickTimer: null
+                }
+            },
+            mounted() {
+                this.initBackgroundAnimations();
+                window.addEventListener('mousemove', this.updateSpotlight);
+                // Fetch Resume
+                fetch('/api/resume')
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Resume not found');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        this.resume = data;
+                        this.$nextTick(() => {
+                            const observer = new IntersectionObserver(entries => {
+                                entries.forEach(entry => {
+                                    if (entry.isIntersecting) {
+                                        entry.target.classList.add('visible');
+                                        observer.unobserve(entry.target);
+                                    }
+                                });
+                            }, { threshold: 0.15 });
+                            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+                        });
+                    })
+                    .catch(error => console.error('Error fetching resume:', error));
+            },
+            methods: {
+                updateSpotlight(e) {
+                    const spotlight = document.getElementById('cursor-spotlight');
+                    if (spotlight) {
+                        spotlight.style.left = `${e.clientX}px`;
+                        spotlight.style.top = `${e.clientY}px`;
+                    }
+                },
+                initBackgroundAnimations() {
+                    const container = document.getElementById('background-animation');
+                    
+                    // 1. Big Blurred Blobs
+                    const colors = ['var(--primary)', 'var(--accent)', '#4f46e5'];
+                    for (let i = 0; i < 3; i++) {
+                        const blob = document.createElement('div');
+                        blob.classList.add('bg-shape', 'bg-blob');
+                        const size = Math.random() * 400 + 400; // 400-800px
+                        blob.style.width = `${size}px`;
+                        blob.style.height = `${size}px`;
+                        // Randomize position across the entire viewport (-20% to 100% to ensure coverage)
+                        blob.style.top = `${Math.random() * 120 - 20}%`;
+                        blob.style.left = `${Math.random() * 120 - 20}%`;
+                        blob.style.background = `radial-gradient(circle, ${colors[i % colors.length]}, transparent 70%)`;
+                        blob.style.animationDelay = `-${Math.random() * 10}s`;
+                        blob.style.animationDuration = `${Math.random() * 5 + 8}s`;
+                        container.appendChild(blob);
+                    }
+                },
+                handleNavClick(e) {
+                    // Prevent triggering if clicking on links
+                    if (e.target.tagName === 'A') return;
+
+                    this.navClickCount++;
+                    if (this.navClickTimer) clearTimeout(this.navClickTimer);
+
+                    // Reset count if no click within 1 second
+                    this.navClickTimer = setTimeout(() => {
+                        this.navClickCount = 0;
+                    }, 1000);
+
+                    // Check for 4 taps
+                    if (this.navClickCount >= 4) {
+                        this.showLoginModal = true;
+                        this.navClickCount = 0;
+                        if (this.navClickTimer) clearTimeout(this.navClickTimer);
+                    }
+                },
+                login() {
+                    this.isLoggingIn = true;
+                    this.loginError = '';
+
+                    fetch('/api/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(this.loginForm)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            return response.json();
+                        } else {
+                            throw new Error('Invalid credentials');
+                        }
+                    })
+                    .then(data => {
+                        localStorage.setItem('token', data.token);
+                        window.location.href = "/admin";
+                    })
+                    .catch(error => {
+                        this.loginError = error.message;
+                    })
+                    .finally(() => {
+                        this.isLoggingIn = false;
+                    });
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
